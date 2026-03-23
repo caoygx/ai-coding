@@ -1,0 +1,406 @@
+<think>
+The user wants me to implement a calculator core logic in JavaScript. This includes:
+1. Number input handling
+2. Four arithmetic operations (+, -, *, /)
+3. Result display
+4. Clear function
+5. Error handling
+
+I'll create a JavaScript implementation of a calculator with these features. Let me create a clean, well-structured solution.
+</think>
+
+我将为你实现一个计算器核心逻辑，包含数字输入、四则运算、结果显示、清空和错误处理。
+
+```javascript
+// calculator.js - 计算器核心逻辑
+
+class Calculator {
+  constructor() {
+    this.currentValue = '0';
+    this.previousValue = null;
+    this.operator = null;
+    this.shouldResetScreen = false;
+  }
+
+  // 输入数字
+  inputNumber(num) {
+    if (this.shouldResetScreen) {
+      this.currentValue = num;
+      this.shouldResetScreen = false;
+    } else {
+      this.currentValue = this.currentValue === '0' ? num : this.currentValue + num;
+    }
+    return this.currentValue;
+  }
+
+  // 输入小数点
+  inputDecimal() {
+    if (this.shouldResetScreen) {
+      this.currentValue = '0.';
+      this.shouldResetScreen = false;
+      return this.currentValue;
+    }
+    
+    if (!this.currentValue.includes('.')) {
+      this.currentValue += '.';
+    }
+    return this.currentValue;
+  }
+
+  // 设置运算符
+  setOperator(op) {
+    if (this.operator !== null && !this.shouldResetScreen) {
+      this.calculate();
+    }
+    this.previousValue = this.currentValue;
+    this.operator = op;
+    this.shouldResetScreen = true;
+    return { previousValue: this.previousValue, operator: this.operator };
+  }
+
+  // 执行计算
+  calculate() {
+    if (this.operator === null || this.previousValue === null) {
+      return this.currentValue;
+    }
+
+    const prev = parseFloat(this.previousValue);
+    const current = parseFloat(this.currentValue);
+    let result;
+
+    try {
+      switch (this.operator) {
+        case '+':
+          result = prev + current;
+          break;
+        case '-':
+          result = prev - current;
+          break;
+        case '×':
+        case '*':
+          result = prev * current;
+          break;
+        case '÷':
+        case '/':
+          if (current === 0) {
+            throw new Error('除数不能为零');
+          }
+          result = prev / current;
+          break;
+        default:
+          throw new Error('未知运算符');
+      }
+
+      // 处理浮点数精度问题
+      result = this.roundResult(result);
+      this.currentValue = result.toString();
+    } catch (error) {
+      this.currentValue = 'Error';
+      this.previousValue = null;
+      this.operator = null;
+      this.shouldResetScreen = true;
+      throw error;
+    }
+
+    this.operator = null;
+    this.shouldResetScreen = true;
+    return this.currentValue;
+  }
+
+  // 解决浮点数精度问题
+  roundResult(num) {
+    if (Number.isInteger(num)) {
+      return num;
+    }
+    // 保留10位小数，避免浮点数精度问题
+    return Math.round(num * 10000000000) / 10000000000;
+  }
+
+  // 清空当前输入 (C)
+  clearEntry() {
+    this.currentValue = '0';
+    return this.currentValue;
+  }
+
+  // 清空所有 (AC)
+  clearAll() {
+    this.currentValue = '0';
+    this.previousValue = null;
+    this.operator = null;
+    this.shouldResetScreen = false;
+    return this.currentValue;
+  }
+
+  // 取反
+  toggleSign() {
+    this.currentValue = (parseFloat(this.currentValue) * -1).toString();
+    return this.currentValue;
+  }
+
+  // 百分比
+  percentage() {
+    this.currentValue = (parseFloat(this.currentValue) / 100).toString();
+    return this.currentValue;
+  }
+
+  // 获取当前显示值
+  getDisplay() {
+    return this.currentValue;
+  }
+
+  // 获取完整状态（用于调试）
+  getState() {
+    return {
+      currentValue: this.currentValue,
+      previousValue: this.previousValue,
+      operator: this.operator,
+      shouldResetScreen: this.shouldResetScreen
+    };
+  }
+}
+
+// 如果在Node.js环境中
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = Calculator;
+}
+
+// 导出
+if (typeof window !== 'undefined') {
+  window.Calculator = Calculator;
+}
+```
+
+```html
+<!-- index.html - 计算器界面 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>计算器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #f5f5f5;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .calculator {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      width: 320px;
+    }
+
+    .display {
+      background: #1c1c1c;
+      color: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: right;
+      font-size: 48px;
+      font-weight: 300;
+      min-height: 100px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      word-break: break-all;
+      word-wrap: break-word;
+      margin-bottom: 20px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 50%;
+      font-size: 24px;
+      font-weight: 500;
+      cursor: pointer;
+      width: 65px;
+      height: 65px;
+      transition: all 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .btn-gray {
+      background: #a5a5a5;
+      color: #000;
+    }
+
+    .btn-gray:hover {
+      background: #d4d4d4;
+    }
+
+    .btn-dark {
+      background: #333333;
+      color: #fff;
+    }
+
+    .btn-dark:hover {
+      background: #5e5e5e;
+    }
+
+    .btn-orange {
+      background: #ff9500;
+      color: #fff;
+    }
+
+    .btn-orange:hover {
+      background: #ffaa33;
+    }
+
+    .btn-orange.active {
+      background: #fff;
+      color: #ff9500;
+    }
+
+    .btn-zero {
+      grid-column: span 2;
+      width: 100%;
+      border-radius: 35px;
+      text-align: left;
+      padding-left: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+      <button class="btn-gray" onclick="calc.clearAll(); updateDisplay();">AC</button>
+      <button class="btn-gray" onclick="calc.toggleSign(); updateDisplay();">±</button>
+      <button class="btn-gray" onclick="calc.percentage(); updateDisplay();">%</button>
+      <button class="btn-orange" onclick="setOperator('÷')">÷</button>
+      
+      <button class="btn-dark" onclick="inputNumber('7')">7</button>
+      <button class="btn-dark" onclick="inputNumber('8')">8</button>
+      <button class="btn-dark" onclick="inputNumber('9')">9</button>
+      <button class="btn-orange" onclick="setOperator('×')">×</button>
+      
+      <button class="btn-dark" onclick="inputNumber('4')">4</button>
+      <button class="btn-dark" onclick="inputNumber('5')">5</button>
+      <button class="btn-dark" onclick="inputNumber('6')">6</button>
+      <button class="btn-orange" onclick="setOperator('-')">-</button>
+      
+      <button class="btn-dark" onclick="inputNumber('1')">1</button>
+      <button class="btn-dark" onclick="inputNumber('2')">2</button>
+      <button class="btn-dark" onclick="inputNumber('3')">3</button>
+      <button class="btn-orange" onclick="setOperator('+')">+</button>
+      
+      <button class="btn-dark btn-zero" onclick="inputNumber('0')">0</button>
+      <button class="btn-dark" onclick="calc.inputDecimal(); updateDisplay();">.</button>
+      <button class="btn-orange" onclick="calculateResult()">=</button>
+    </div>
+  </div>
+
+  <script src="calculator.js"></script>
+  <script>
+    const calc = new Calculator();
+    const displayEl = document.getElementById('display');
+
+    function updateDisplay() {
+      let value = calc.getDisplay();
+      // 限制显示长度
+      if (value.length > 12) {
+        value = parseFloat(value).toExponential(6);
+      }
+      displayEl.textContent = value;
+    }
+
+    function inputNumber(num) {
+      try {
+        calc.inputNumber(num);
+        updateDisplay();
+      } catch (e) {
+        displayEl.textContent = 'Error';
+      }
+    }
+
+    function setOperator(op) {
+      try {
+        calc.setOperator(op);
+        updateDisplay();
+      } catch (e) {
+        displayEl.textContent = 'Error';
+      }
+    }
+
+    function calculateResult() {
+      try {
+        const result = calc.calculate();
+        updateDisplay();
+      } catch (e) {
+        displayEl.textContent = 'Error';
+      }
+    }
+
+    // 键盘支持
+    document.addEventListener('keydown', (e) => {
+      const key = e.key;
+      
+      if (key >= '0' && key <= '9') {
+        inputNumber(key);
+      } else if (key === '.') {
+        calc.inputDecimal();
+        updateDisplay();
+      } else if (key === '+' || key === '-') {
+        setOperator(key);
+      } else if (key === '*') {
+        setOperator('×');
+      } else if (key === '/') {
+        setOperator('÷');
+      } else if (key === 'Enter' || key === '=') {
+        calculateResult();
+      } else if (key === 'Escape') {
+        calc.clearAll();
+        updateDisplay();
+      } else if (key === 'Backspace') {
+        calc.clearEntry();
+        updateDisplay();
+      }
+    });
+  </script>
+</body>
+</html>
+```
+
+这个实现包含以下功能：
+
+## 功能说明
+
+| 功能 | 描述 |
+|------|------|
+| **数字输入** | 支持0-9数字输入，连续输入自动拼接 |
+| **小数点** | 支持小数输入，自动处理重复小数点 |
+| **四则运算** | 支持加、减、乘（×）、除（÷） |
+| **等于计算** | 执行计算并显示结果 |
+| **清空(AC)** | 清空所有数据 |
+| **清空当前(C)** | 清空当前输入 |
+| **取反(±)** | 正负数切换 |
+| **百分比(%)** | 转换为百分比 |
+| **错误处理** | 除零错误、无效输入等 |
+
+## 核心特性
+
+1. **浮点数精度处理** - 使用Math.round解决0.1+0.2≠0.3问题
+2. **状态管理** - 正确处理连续运算场景
+3. **键盘支持** - 支持键盘输入操作
+4. **响应式显示** - 过长数字自动转换为科学计数法

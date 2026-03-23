@@ -1,0 +1,123 @@
+{
+  "version": "1.0",
+  "requirement": "实现一个计算器",
+  "createdAt": "2025-12-19T10:00:00Z",
+  "tasks": [
+    {
+      "id": "1",
+      "description": "需求分析与UI设计 - 确定计算器功能范围(加减乘除、清除、退格等)、界面布局和交互设计",
+      "type": "sequential",
+      "status": "pending",
+      "dependencies": [],
+      "subtasks": [],
+      "agent": "Architect",
+      "estimatedTime": 20
+    },
+    {
+      "id": "2",
+      "description": "搭建项目结构 - 创建项目文件夹、编写HTML结构",
+      "type": "sequential",
+      "status": "pending",
+      "dependencies": [
+        "1"
+      ],
+      "subtasks": [],
+      "agent": "DevOps",
+      "estimatedTime": 15
+    },
+    {
+      "id": "3",
+      "description": "实现计算器样式 - 编写CSS美化界面，包括按钮布局、结果显示区域、响应式设计",
+      "type": "sequential",
+      "status": "pending",
+      "dependencies": [
+        "2"
+      ],
+      "subtasks": [],
+      "agent": "Coder",
+      "estimatedTime": 30
+    },
+    {
+      "id": "4",
+      "description": "实现计算器核心逻辑 - JavaScript处理数字输入、四则运算、结果显示、清空和错误处理",
+      "type": "sequential",
+      "status": "pending",
+      "dependencies": [
+        "2"
+      ],
+      "subtasks": [
+        {
+          "id": "4.1",
+          "description": "数字和运算符输入处理",
+          "status": "pending",
+          "agent": "Coder",
+          "estimatedTime": 20
+        },
+        {
+          "id": "4.2",
+          "description": "计算逻辑实现(eval或自定义解析)",
+          "status": "pending",
+          "agent": "Coder",
+          "estimatedTime": 25
+        },
+        {
+          "id": "4.3",
+          "description": "清除和退格功能",
+          "status": "pending",
+          "agent": "Coder",
+          "estimatedTime": 10
+        }
+      ],
+      "agent": "Coder",
+      "estimatedTime": 55
+    },
+    {
+      "id": "5",
+      "description": "键盘支持 - 添加键盘事件监听，支持物理键盘输入",
+      "type": "sequential",
+      "status": "pending",
+      "dependencies": [
+        "4"
+      ],
+      "subtasks": [],
+      "agent": "Coder",
+      "estimatedTime": 15
+    },
+    {
+      "id": "6",
+      "description": "功能测试 - 测试所有按钮功能、边界条件(除零、连续操作、负数等)",
+      "type": "sequential",
+      "status": "pending",
+      "dependencies": [
+        "5"
+      ],
+      "subtasks": [],
+      "agent": "Tester",
+      "estimatedTime": 20
+    },
+    {
+      "id": "7",
+      "description": "代码审查 - 检查代码质量、可维护性和潜在bug",
+      "type": "sequential",
+      "status": "pending",
+      "dependencies": [
+        "6"
+      ],
+      "subtasks": [],
+      "agent": "Reviewer",
+      "estimatedTime": 15
+    },
+    {
+      "id": "8",
+      "description": "最终优化与部署 - 性能优化、添加注释、部署到静态页面托管",
+      "type": "sequential",
+      "status": "pending",
+      "dependencies": [
+        "7"
+      ],
+      "subtasks": [],
+      "agent": "DevOps",
+      "estimatedTime": 15
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+# CodePilot-X 配置示例
+
+# LLM 配置
+[llm]
+provider = "minimax"
+model = "MiniMax-M2.5"
+api_key_env = "MINIMAX_API_KEY"
+base_url = "https://api.minimaxi.com/v1"
+max_tokens = 4096
+temperature = 0.7
+
+# Agent 配置
+[agents]
+max_concurrent = 3
+default_timeout = 300
+
+[agents.roles.architect]
+tools = ["file_read", "file_write", "grep_search", "ast_parse"]
+max_file_size = "10MB"
+
+[agents.roles.coder]
+tools = ["file_read", "file_write", "file_delete", "grep_search", "terminal_exec", "lint_check"]
+max_file_size = "1MB"
+
+[agents.roles.reviewer]
+tools = ["file_read", "grep_search", "ast_parse", "lint_check"]
+
+[agents.roles.tester]
+tools = ["file_read", "file_write", "grep_search", "terminal_exec"]
+
+[agents.roles.devops]
+tools = ["file_read", "file_write", "terminal_exec", "git_commit", "git_push"]
+
+# 规划引擎配置
+[planning]
+auto_decompose = true
+max_depth = 5
+checkpoint_interval = 300
+
+# 安全配置
+[security]
+approval_required = ["file_delete", "terminal_exec", "git_push"]
+sandbox_enabled = true
+allowed_commands = ["npm", "yarn", "git", "python", "node", "go"]
+
+# 工具配置
+[tools]
+cache_enabled = true
+cache_ttl = 300
+max_batch_size = 10
